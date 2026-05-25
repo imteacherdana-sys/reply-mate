@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ✨ 답글요정 (Reply Mate)
 
-## Getting Started
+엑셀 한 장으로 끝나는 GEO·AIO·AIDC 최적화 리뷰 답글 자동 생성기.
+ESM Plus·스마트스토어 셀러를 위한 무료 웹 서비스.
 
-First, run the development server:
+## 핵심 특징
+
+- 🆓 **셀러 무료** — 사용자가 본인 Gemini API 키 사용 (일 1,500회 무료)
+- 🔒 **서버 안 거침** — 엑셀 데이터·API 키 모두 브라우저에서만 처리
+- 🤖 **다중 AI 지원** — Gemini(무료) / OpenAI / Claude (BYOK)
+- 📊 **다채널 자동 감지** — ESM Plus(지원중) / 스마트스토어·쿠팡(준비중)
+- 🎯 **GEO·AIO·AIDC 최적화** — 생성형 AI 검색엔진이 인용할 수 있는 형식
+
+## 로컬 실행
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+http://localhost:3000 접속.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 빌드 / 배포
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+### Vercel 배포 (무료)
 
-To learn more about Next.js, take a look at the following resources:
+1. GitHub에 푸시
+2. https://vercel.com 접속 → Import Project
+3. 환경변수 설정 **불필요** (모든 처리가 클라이언트 사이드)
+4. Deploy 클릭 → 5분 내 라이브
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 채널 어댑터 추가하기
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`lib/channels/`에 새 어댑터 파일을 만들고 `ChannelAdapter` 인터페이스 구현:
 
-## Deploy on Vercel
+```ts
+// lib/channels/yourchannel.ts
+import { ChannelAdapter } from "./types";
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+export const yourChannelAdapter: ChannelAdapter = {
+  id: "yourchannel",
+  label: "채널명",
+  detect(headers) { /* 헤더로 채널 식별 */ },
+  parse(rows, headers) { /* ReviewRow[]로 정규화 */ },
+  resultColumns: { priority: "우선순위", reply: "AI 답글 (GEO)" },
+};
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+그리고 `lib/channels/detect.ts`의 `ADAPTERS` 배열에 추가.
+
+## 폴더 구조
+
+```
+app/
+  page.tsx              # 랜딩 /
+  app/page.tsx          # 메인 앱 /app
+  setup/page.tsx        # API 키 가이드 /setup
+  guide/page.tsx        # 채널 가이드 /guide
+components/
+  Header.tsx
+  FileUpload.tsx
+  ApiKeyForm.tsx
+  ReviewPreview.tsx
+lib/
+  channels/             # 채널 어댑터
+    types.ts
+    detect.ts
+    esmplus.ts
+    smartstore.ts (stub)
+    coupang.ts (stub)
+  ai/                   # AI 프로바이더
+    types.ts
+    prompt.ts           # GEO/AIO/AIDC 시스템 프롬프트
+    gemini.ts
+    openai.ts
+    anthropic.ts
+    generate.ts
+  excel/
+    parse.ts            # 엑셀 파싱
+    write.ts            # 결과 엑셀 생성
+    html.ts             # HTML 도우미 생성
+```
+
+## 라이선스
+
+MIT
